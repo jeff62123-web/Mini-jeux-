@@ -186,7 +186,7 @@ if(k==="room")p.objects.forEach((o,i)=>{art+='<circle cx="'+(65+(i*61)%235)+'" c
 return '<svg id="activitySvg" viewBox="0 0 360 340" aria-label="Scène interactive">'+art+'<g id="gestureMark" opacity="0"><circle r="20" fill="#fff" stroke="#e9a5c8" stroke-width="5"/></g></svg>';
 }
 function tone(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=620;g.gain.setValueAtTime(.03,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.08);o.start();o.stop(c.currentTime+.09);o.onended=function(){c.close()};}catch(e){}}
-function activityStart(g){playState={kind:g,step:0,progress:0,objects:JSON.parse(localStorage.getItem("ja-room")||"[]"),color:"#d98eb6",before:null,selected:null};renderActivity();}
+function activityStart(g){playState={kind:g,step:0,progress:0,objects:JSON.parse(localStorage.getItem("ja-room")||"[]"),color:"#d98eb6",before:null,selected:null};renderActivity();playState.before=activitySvg();}
 function renderActivity(){
 var p=playState,plan=activityPlans[p.kind][p.step],sc=$("#scene");
 sc.innerHTML='<div class="activity-head"><b>'+plan[0]+'</b><span>'+(p.step+1)+'/'+activityPlans[p.kind].length+'</span></div><div class="activity-instruction">'+plan[1]+'</div><div class="activity-stage">'+activitySvg()+'<div class="hand-guide">☝</div></div><div class="activity-meter"><i style="width:'+p.progress+'%"></i></div><div class="activity-tools" id="activityTools"></div>';
