@@ -83,6 +83,13 @@
 .confetti{font-size:30px;letter-spacing:9px;color:#e5a0c4;animation:confettiPop .7s ease-in-out infinite alternate}
 @keyframes confettiPop{to{transform:translateY(-8px) rotate(4deg)}}
 @media(max-width:600px){.activity-stage{min-height:250px}.activity-tools{justify-content:flex-start}.activity-choice{font-size:14px;padding:12px}}
+/* Vétérinaire : viser le cœur avec le stéthoscope */
+.vet-stethoscope{min-height:58px;font-size:16px;background:linear-gradient(135deg,#fff0f7,#e9f6ff);border:2px solid #e8c5dd;touch-action:none}
+.vet-drag-ghost{position:fixed;z-index:9999;transform:translate(-50%,-50%);font-size:58px;pointer-events:none;filter:drop-shadow(0 5px 5px #72556b55)}
+#vetHeartTarget{cursor:crosshair}
+.vet-heart-beat{transform-box:fill-box;transform-origin:center;animation:vetPulse .32s ease-in-out 3}
+@keyframes vetPulse{50%{transform:scale(1.22)}}
+
 
 /* Refonte visuelle de l'accueil — cartes illustrées et sélection des héroïnes */
 body{background:#fff5fa}
@@ -273,7 +280,7 @@ return '<g><ellipse cx="180" cy="265" rx="90" ry="48" fill="#f3eee8"/><ellipse c
 }
 function activitySvg(){
 var p=playState,k=p.kind,phase=activityPlans[k][p.step][2],art="";
-if(k==="vet")art=rabbitSvg();
+if(k==="vet"){art=rabbitSvg();if(phase==="heart")art+='<g id="vetHeartTarget"><circle cx="180" cy="246" r="34" fill="#fff" fill-opacity=".92" stroke="#e9a5c8" stroke-width="5" stroke-dasharray="7 5"/><path d="M180 260C143 237 155 211 174 224L180 231L186 224C205 211 217 237 180 260Z" fill="#e879a8" stroke="#b94f80" stroke-width="3"/></g>';}
 else if(k==="room")art='<rect x="28" y="28" width="304" height="280" rx="18" fill="'+(p.step>=5?"#34405f":"#d9d6d1")+'" stroke="#8c8290" stroke-width="5"/><path d="M28 245H332V308H28Z" fill="'+(p.step>=2?"#b88d71":"#aaa5a2")+'"/>';
 else if(k==="dentist"){art='<ellipse cx="180" cy="170" rx="125" ry="115" fill="#f2c5ad"/><ellipse cx="180" cy="183" rx="92" ry="58" fill="#713f50"/>';for(var i=0;i<10;i++)art+='<rect x="'+(102+i*17)+'" y="'+(154+(i%2)*8)+'" width="15" height="35" rx="5" fill="'+(p.step>2?"#fff":"#d7c47b")+'" stroke="#b99c76" stroke-width="2"/>';}
 else art=avatarSvg();
@@ -289,7 +296,41 @@ function renderActivity(){
 var p=playState,plan=activityPlans[p.kind][p.step],sc=$("#scene");
 sc.innerHTML='<div class="activity-head"><b>'+plan[0]+'</b><span>'+(p.step+1)+'/'+activityPlans[p.kind].length+'</span></div><div class="activity-instruction">'+plan[1]+'</div><div class="activity-stage">'+activitySvg()+'<div class="hand-guide">☝</div></div><div class="activity-meter"><i style="width:'+p.progress+'%"></i></div><div class="activity-tools" id="activityTools"></div>';
 var tray=$("#activityTools"),phase=plan[2],choices=[];
-if(phase==="choose")choices=["Brosse","Dentifrice"];
+if(p.kind==="vet"&&phase==="heart"){
+ tray.innerHTML='<button class="activity-choice vet-stethoscope" type="button">🩺 Stéthoscope — glisse-le sur le cœur</button>';
+ var stethoscope=tray.querySelector("button");
+ stethoscope.addEventListener("pointerdown",function(start){
+  if(start.button!==undefined&&start.button!==0)return;
+  start.preventDefault();
+  var ghost=document.createElement("div");
+  ghost.className="vet-drag-ghost";
+  ghost.textContent="🩺";
+  document.body.appendChild(ghost);
+  function place(e){ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";}
+  place(start);
+  function move(e){if(e.pointerId===start.pointerId)place(e);}
+  function end(e){
+   if(e.pointerId!==start.pointerId)return;
+   document.removeEventListener("pointermove",move);
+   document.removeEventListener("pointerup",end);
+   document.removeEventListener("pointercancel",end);
+   ghost.remove();
+   if(e.type==="pointerup"){
+    var target=$("#vetHeartTarget"),r=target&&target.getBoundingClientRect();
+    if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+     p.progress=100;activityFeedback();target.classList.add("vet-heart-beat");
+     stethoscope.textContent="❤️ Le cœur bat !";
+     stethoscope.disabled=true;
+     say("Bravo ! Tu as trouvé le cœur.");
+     setTimeout(function(){if(playState&&playState.kind==="vet"&&playState.step===0)activityAdvance();},950);
+    }else say("Essaie de poser le stéthoscope sur le cœur du compagnon.");
+   }
+  }
+  document.addEventListener("pointermove",move);
+  document.addEventListener("pointerup",end);
+  document.addEventListener("pointercancel",end);
+ });
+}else if(phase==="choose")choices=["Brosse","Dentifrice"];
 else if(phase==="occasion")choices=["Fête","Plage","Neige","Pluie"];
 else if(phase==="floor")choices=["Parquet","Tapis"];
 else if(phase==="shadow")choices=activityChoices.makeup.slice(0,6);
