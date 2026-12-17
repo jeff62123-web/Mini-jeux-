@@ -64,7 +64,7 @@
 .oven-cake{font-size:83px;transform:scale(.72);transform-origin:bottom center;transition:transform .3s}
 .oven-controls{color:#f7d8a6;text-align:center;padding:8px}.oven-steam{position:absolute;right:35px;top:18px;font-size:36px;animation:steam .8s infinite alternate}@keyframes steam{to{transform:translateY(-12px);opacity:.5}}
 .finished-cake-wrap{padding:28px;background:#fff2df;border-radius:26px}.finished-cake{position:relative;width:210px;height:115px;border-radius:45% 45% 18px 18px;background:linear-gradient(#d88b4e,#a95f35);box-shadow:inset 0 12px 0 #f6d5a0,0 12px 0 #e6c6a0}
-.cake-icing{position:absolute;top:-8px;left:0;right:0;height:35px;border-radius:50%;background:#fff0ce}.cake-decoration{position:relative;display:inline-block;font-size:30px;margin:0 2px;animation:popIn .35s ease-out both}@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.cake-icing{position:absolute;top:-8px;left:0;right:0;height:35px;border-radius:50%;background:#fff0ce}.cake-theme-0{background:linear-gradient(90deg,#f49bc4,#f6d477,#8fd8c0,#a8b8f5)}.cake-theme-1{background:linear-gradient(#70402f,#3e241e)}.cake-theme-2{background:linear-gradient(#f7c4d5,#e88ba9)}.cake-theme-3{background:linear-gradient(#f6e8a6,#d5b94c)}.cake-theme-4{background:linear-gradient(#b38ad8,#7853a8)}.cake-theme-5{background:linear-gradient(#8acb9b,#39815e)}.bake-complete{text-align:center;padding:12px}.bake-complete .finished-cake-wrap{width:max-content;max-width:100%;margin:16px auto}.bake-complete .action{margin:8px}.cake-decoration{position:relative;display:inline-block;font-size:30px;margin:0 2px;animation:popIn .35s ease-out both}@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
 @media(max-width:600px){.mix-worktop{min-height:255px;padding:12px}.real-bowl{width:235px;height:155px}.active-mixing .real-bowl{width:275px;height:180px}.big-spoon{font-size:58px}.spoon-hand{font-size:55px}.ingredient{min-width:70px;padding:7px}.ingredient b{font-size:26px}}
 
 .activity-head{display:flex;justify-content:space-between;font-size:19px;color:#80558b;font-weight:950}
@@ -207,7 +207,8 @@ const portraits={jade:'data:image/webp;base64,UklGRmISAABXRUJQVlA4WAoAAAAQAAAAWQ
 const sprite=()=>'<img class="actor" src="'+portraits[actor]+'" alt="'+(actor==='jade'?'Jade':'Alba')+'">';
 function earn(n=1){points+=n;localStorage.setItem('ja-stars',points);$('#score').textContent=points}
 function say(t){$('#message').textContent=t}
-function openGame(g){if(!labels[g])return;game=g;step=0;gesture=0;choice='';dragItem=null;$('#intro').style.display='none';$('#menu').style.display='none';$('#play').style.display='block';$('#title').textContent=labels[g];if(g==='room'){launchDollhouse();}else if(g==='puzzle'){puzzleStart();}else{render();}$('#play').scrollIntoView({behavior:'smooth',block:'start'})}
+var bakeTheme=0;
+function openGame(g){if(!labels[g])return;game=g;step=0;gesture=0;choice='';dragItem=null;if(g==='bake'){bakeTheme=(Number(localStorage.getItem('ja-bake-theme')||-1)+1)%6;localStorage.setItem('ja-bake-theme',String(bakeTheme));}$('#intro').style.display='none';$('#menu').style.display='none';$('#play').style.display='block';$('#title').textContent=labels[g];if(g==='room'){launchDollhouse();}else if(g==='puzzle'){puzzleStart();}else{render();}$('#play').scrollIntoView({behavior:'smooth',block:'start'})}
 function home(){dragItem=null;$('#play').style.display='none';$('#intro').style.display='block';$('#menu').style.display='grid'}
 function tools(arr){
  $('#items').innerHTML=arr.map(a=>'<button type="button" class="item" draggable="true" data-id="'+a.id+'">'+a.icon+'<span>'+a.name+'</span></button>').join('');
@@ -257,9 +258,27 @@ function bake(){
   sc.innerHTML='<div class="hint">Le gâteau gonfle doucement dans le four. Observe-le !</div><div class="oven-scene"><div class="oven-door"><div class="oven-window"><div class="oven-cake" id="ovenCake">🧁</div></div><div class="oven-controls">●　●　●</div></div><div class="oven-steam">♨️</div></div><div class="meter"><i id="bakebar" style="width:0%"></i></div><div class="hint" id="bakeText">Le four chauffe…</div>';
   let n=0;const timer=setInterval(()=>{n+=5;const bar=$('#bakebar');if(!bar){clearInterval(timer);return}bar.style.width=n+'%';const cake=$('#ovenCake');if(cake)cake.style.transform='scale('+(0.72+n/350)+') translateY('+(n/18*-1)+'px)';const msg=$('#bakeText');if(msg)msg.textContent=n<35?'La pâte commence à cuire…':n<75?'Le gâteau gonfle !':'Il dore doucement…';if(n>=100){clearInterval(timer);step=4;render()}},180);
  }else if(step===4){
-  sc.innerHTML='<div class="hint">Le gâteau est cuit ! Ajoute les décorations une par une.</div><div class="finished-cake-wrap"><div class="finished-cake" id="finishedCake"><div class="cake-icing"></div></div></div><div class="ingredient-tray"><button class="ingredient" data-deco="🍓"><b>🍓</b><span>Fraises</span></button><button class="ingredient" data-deco="🍬"><b>🍬</b><span>Bonbons</span></button><button class="ingredient" data-deco="🕯️"><b>🕯️</b><span>Bougies</span></button><button class="ingredient" data-deco="✨"><b>✨</b><span>Paillettes</span></button></div><div class="hint" id="decorations">Ton gâteau attend ses décorations.</div>';
-  sc.querySelectorAll('[data-deco]').forEach(btn=>btn.onclick=()=>{if(btn.disabled)return;btn.disabled=true;btn.classList.add('used');$('#finishedCake').insertAdjacentHTML('beforeend','<span class="cake-decoration">'+btn.dataset.deco+'</span>');gesture++;$('#decorations').textContent=gesture+' décoration(s) ajoutée(s) !';if(gesture>=3){say('Ton gâteau est prêt !')}})
- }else done('Ton gâteau est magnifique !')
+  var cakeNames=['Gâteau arc-en-ciel','Gâteau chocolat','Gâteau fraise-vanille','Gâteau citron','Gâteau de fête','Gâteau forêt'];
+  var toppings=['🍓','🍬','🕯️','✨','🍒','🍫','🌸','🫐'];
+  var count=0;
+  sc.innerHTML='<div class="hint">Décore ton '+cakeNames[bakeTheme]+' : choisis 5 décorations différentes.</div><div class="finished-cake-wrap"><div class="finished-cake cake-theme-'+bakeTheme+'" id="finishedCake"><div class="cake-icing"></div></div></div><div class="ingredient-tray">'+toppings.map(function(x,i){return '<button class="ingredient" data-deco="'+x+'" data-i="'+i+'"><b>'+x+'</b><span>'+['Fraises','Bonbons','Bougies','Paillettes','Cerises','Chocolat','Fleurs','Myrtilles'][i]+'</span></button>'}).join('')+'</div><div class="hint" id="decorations">0 / 5 décorations</div>';
+  sc.querySelectorAll('[data-deco]').forEach(function(btn){
+   btn.onclick=function(){
+    if(btn.disabled||count>=5)return;
+    btn.disabled=true;count++;
+    var x=10+(count*17)%80,y=12+(count%2)*35;
+    $('#finishedCake').insertAdjacentHTML('beforeend','<span class="cake-decoration" style="position:absolute;left:'+x+'%;top:'+y+'%">'+btn.dataset.deco+'</span>');
+    $('#decorations').textContent=count+' / 5 décorations';
+    if(count===5){
+     var finalCake=$('#finishedCake').outerHTML;
+     sc.innerHTML='<div class="bake-complete"><h2>Ton '+cakeNames[bakeTheme]+' est prêt !</h2><div class="finished-cake-wrap">'+finalCake+'</div><div class="confetti">✦ ✧ ✦ ✧ ✦</div><button class="action" id="bakeReplay">Rejouer</button><button class="action" id="bakeMenu">Menu</button></div>';
+     earn(2);say('Bravo ! Ton gâteau est terminé.');
+     $('#bakeReplay').onclick=function(){step=0;gesture=0;openGame('bake')};
+     $('#bakeMenu').onclick=home;
+    }
+   };
+  });
+ }
 }
 let playState=null;
 const activityPlans={
