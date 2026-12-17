@@ -567,4 +567,86 @@ function dhWalkTo(el){const doll=$("#dhDoll"),stage=$("#dhRoom");if(!doll||!stag
 window.openGame=openGame;window.home=home;
 $('#back').addEventListener('click',e=>{e.preventDefault();home()});$('#switch').onclick=()=>{actor=actor==='jade'?'alba':'jade';say(actor==='jade'?'Jade est prête !':'Alba est prête !');if(game==='bake')return;render()};
 document.querySelectorAll('.sister-card').forEach(function(card){card.addEventListener('click',function(){actor=card.dataset.actor;document.querySelectorAll('.sister-card').forEach(function(c){const active=c===card;c.classList.toggle('selected',active);c.setAttribute('aria-pressed',active?'true':'false')});say(actor==='jade'?'Jade est prête !':'Alba est prête !');});});
-</script></body></html>
+</script>
+<style>
+/* Couche 3D réelle pour les scènes de personnages et d'animaux */
+.activity-stage{position:relative;isolation:isolate;min-height:320px}
+.activity-stage #activitySvg{opacity:.001;position:relative;z-index:0;pointer-events:auto}
+.activity-stage .ja-3d-view{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;border-radius:20px}
+@media(max-width:600px){.activity-stage{min-height:290px}}
+</style>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+const jaColor=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72});
+const jaSphere=(parent,material,pos,scale,seg=32)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,seg),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+function jaMakeModel(kind,person,animal){
+ const root=new THREE.Group(),skin=jaColor(person?.skin||'#f2c5a5'),hair=jaColor(person?.hair||'#51352d'),shirt=jaColor(person?.shirt||'#e58eae');
+ const white=jaColor('#fffaf3'),dark=jaColor('#382a32'),pink=jaColor('#dc789b');
+ if(kind==='vet'){
+  const fur=jaColor(({cat:'#d9b18a',dog:'#c99467',hamster:'#d7aa75',fox:'#d77d43',panda:'#f4f1e9'})[animal]||'#f3eee8');
+  const darkFur=jaColor(animal==='panda'?'#28272c':animal==='fox'?'#b95d32':'#9b7559');
+  jaSphere(root,fur,[0,-.55,0],[1.12,.62,.65]);
+  jaSphere(root,fur,[0,.38,.04],[.78,.78,.68]);
+  if(animal==='rabbit'){for(const x of [-.38,.38]){const ear=jaSphere(root,fur,[x,1.18,.02],[.2,.72,.18]);ear.rotation.z=x<0?-.2:.2;jaSphere(root,pink,[x,1.2,.17],[.09,.52,.035]);}}
+  else if(animal==='cat'||animal==='fox'){for(const x of [-.48,.48]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.25,.62,4),fur);ear.position.set(x,1.02,0);ear.rotation.z=x<0?.2:-.2;root.add(ear);}}
+  else {for(const x of [-.5,.5])jaSphere(root,darkFur,[x,.83,.03],[.25,.25,.12]);}
+  for(const x of [-.27,.27]){jaSphere(root,dark,[x,.48,.62],[.075,.1,.055]);jaSphere(root,white,[x-.02,.51,.66],[.025,.03,.02]);}
+  jaSphere(root,white,[0,.12,.65],[.38,.25,.25]);jaSphere(root,dark,[0,.22,.87],[.11,.08,.07]);
+  jaSphere(root,pink,[0,-.02,.86],[.1,.07,.04]);
+  for(const x of [-.82,.82]){const leg=jaSphere(root,fur,[x,-1.03,.04],[.23,.48,.25]);}
+  const tail=jaSphere(root,fur,[1.05,-.28,-.12],[.2,.55,.2]);tail.rotation.z=-.8;
+  const heart=jaSphere(root,pink,[0,-.42,.69],[.2,.2,.08]);heart.userData.heart=true;
+ }else{
+  // Personnage stylisé en volume : corps, cou, tête, oreilles, cheveux et visage.
+  jaSphere(root,shirt,[0,-.85,0],[.88,.92,.52]);
+  const neck=jaSphere(root,skin,[0,-.03,.02],[.24,.38,.24]);
+  jaSphere(root,skin,[0,.82,.02],[.72,.9,.62]);
+  // Chevelure arrière et mèches latérales
+  jaSphere(root,hair,[0,1.25,-.2],[.76,.72,.55]);
+  for(const x of [-.61,.61])jaSphere(root,hair,[x,.75,-.02],[.19,.88,.25]);
+  if(kind==='hair'){const long=jaSphere(root,hair,[.58,.05,-.12],[.24,1.05,.24]);long.rotation.z=-.12;}
+  for(const x of [-.27,.27]){
+   jaSphere(root,white,[x,.91,.57],[.13,.16,.07]);
+   jaSphere(root,dark,[x,.91,.635],[.065,.095,.04]);
+   jaSphere(root,white,[x-.02,.95,.67],[.022,.03,.015]);
+   jaSphere(root,pink,[x,.53,.56],[.16,.09,.04]);
+  }
+  const nose=jaSphere(root,skin,[0,.72,.64],[.09,.13,.1]);
+  const mouth=jaSphere(root,pink,[0,.34,.58],[kind==='dentist'?.27:.18,kind==='dentist'?.22:.055,.055]);
+  if(kind==='dentist'){
+   const teeth=jaColor('#fffefa');
+   for(let i=0;i<6;i++)jaSphere(root,teeth,[-.2+i*.08,.43,.65],[.045,.07,.035],16);
+  }
+  if(kind==='makeup'){for(const x of [-.27,.27])jaSphere(root,pink,[x,.91,.71],[.14,.055,.025]);}
+  // Bras visibles et mains
+  for(const x of [-.9,.9]){const arm=jaSphere(root,skin,[x,-.65,.02],[.2,.68,.2]);arm.rotation.z=x<0?-.25:.25;jaSphere(root,skin,[x*1.12,-1.25,.05],[.19,.19,.18]);}
+  if(kind==='dress'){const skirt=jaSphere(root,jaColor('#d98eb6'),[0,-1.18,.03],[.88,.55,.55]);skirt.scale.x=1.05;}
+ }
+ return root;
+}
+function jaMount(stage,svg){
+ if(stage.querySelector('.ja-3d-view'))return;
+ const kind=window.playState?.kind||'hair',p=window.playState?.person||null,animal=window.playState?.animal||'rabbit';
+ const canvas=document.createElement('canvas');canvas.className='ja-3d-view';canvas.setAttribute('aria-hidden','true');stage.appendChild(canvas);
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){canvas.remove();svg.style.opacity='1';return;}
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#fff9ff');scene.fog=new THREE.Fog('#fff9ff',8,18);
+ const camera=new THREE.PerspectiveCamera(32,1,.1,40);camera.position.set(0,.35,7.8);camera.lookAt(0,.05,0);
+ scene.add(new THREE.HemisphereLight('#fff8f4','#9a8da8',2.2));
+ const key=new THREE.DirectionalLight('#fff0d9',3);key.position.set(-4,7,6);key.castShadow=true;scene.add(key);
+ const fill=new THREE.DirectionalLight('#d8e9ff',1.2);fill.position.set(4,2,-3);scene.add(fill);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),jaColor('#eadfea'));floor.rotation.x=-Math.PI/2;floor.position.y=-1.62;floor.position.z=-.1;floor.receiveShadow=true;scene.add(floor);
+ const model=jaMakeModel(kind,p,animal);model.position.y=kind==='vet'?-.05:.0;scene.add(model);
+ let frame=0,alive=true;
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+ const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+ const animate=()=>{if(!alive)return;frame+=.012;model.rotation.y=Math.sin(frame*.65)*.09;model.position.y=(kind==='vet'?-.05:0)+Math.sin(frame*1.4)*.025;renderer.render(scene,camera);requestAnimationFrame(animate);};animate();
+ const observer=new MutationObserver(()=>{if(!stage.isConnected){alive=false;ro.disconnect();observer.disconnect();renderer.dispose();}});
+ observer.observe(document.body,{childList:true,subtree:true});
+}
+const jaObserver=new MutationObserver(()=>document.querySelectorAll('.activity-stage #activitySvg').forEach(svg=>jaMount(svg.closest('.activity-stage'),svg)));
+jaObserver.observe(document.body,{childList:true,subtree:true});
+document.querySelectorAll('.activity-stage #activitySvg').forEach(svg=>jaMount(svg.closest('.activity-stage'),svg));
+</script>
+</body></html>
