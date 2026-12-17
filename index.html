@@ -196,7 +196,7 @@ header small{font-weight:750;color:#9a829d}
 <button type="button" class="tile" data-game="dress" onclick="openGame('dress')"><div class="pic">👗</div><h2>Habillage</h2><p>Glisse les vêtements sur Jade ou Alba.</p><span class="tag">JOUER →</span></button>
 <button type="button" class="tile" data-game="makeup" onclick="openGame('makeup')"><div class="pic">💄</div><h2>Maquillage</h2><p>Applique le blush et le gloss avec le doigt.</p><span class="tag">JOUER →</span></button>
 <button type="button" class="tile" data-game="vet" onclick="openGame('vet')"><div class="pic">🐰</div><h2>Vétérinaire</h2><p>Lave, brosse et soigne un petit lapin.</p><span class="tag">JOUER →</span></button>
-<button type="button" class="tile" data-game="room" onclick="openGame('room')"><div class="pic">🏡</div><h2>Maison 3D de Jade & Alba</h2><p>Explore la maison entière sur trois niveaux, entre dans chaque pièce et aménage-la.</p><span class="tag">EXPLORER EN 3D →</span></button>
+<button type="button" class="tile" data-game="room" onclick="openGame('room')"><div class="pic">🏡</div><h2>Maison de poupées</h2><p>Entre dans la maison, change les pièces et déplace les meubles. Accès à la vue 3D depuis la maison.</p><span class="tag">EXPLORER EN 3D →</span></button>
 <button type="button" class="tile" data-game="puzzle" onclick="openGame('puzzle')"><div class="pic">🧩</div><h2>Puzzle illustré</h2><p>Reconstitue une nouvelle image à chaque partie.</p><span class="tag">JOUER →</span></button>
 </section>
 <section id="play"><div class="bar"><button class="back" id="back">← Activités</button><h2 id="title"></h2><button class="soft" id="switch">Jade / Alba</button></div><div class="scene" id="scene"></div><div class="message" id="message">À toi de jouer !</div><div class="items" id="items"></div></section>
@@ -485,7 +485,7 @@ function launchDollhouse(){
 function renderDollhouse(){
  const room=dhRooms.find(r=>r.id===dhState.room)||dhRooms[0],stored=dhState.furniture[room.id]||room.items.map((x,i)=>({emoji:x[0],name:x[1],x:x[2],y:x[3],id:"base"+i}));
  const wall=dhState.walls[room.id]||room.wall;
- let html='<div class="dh-wrap"><div class="dh-top"><strong>La maison de Jade & Alba</strong><button class="dh-btn dh-save" onclick="dhSave()">Sauvegarder</button></div><div class="dh-tabs">';
+ let html='<div class="dh-wrap"><div class="dh-top"><strong>La maison de Jade & Alba</strong><div><button class="dh-btn" onclick="window.location.href=\'dollhouse-3d.html\'">Ouvrir la maison 3D</button> <button class="dh-btn dh-save" onclick="dhSave()">Sauvegarder</button></div></div><div class="dh-tabs">';
  dhRooms.forEach(r=>html+='<button class="dh-tab '+(r.id===room.id?'active':'')+'" onclick="dhGoRoom(\''+r.id+'\')">'+r.name+'</button>');
  html+='</div><div class="dh-house"><div class="dh-room" id="dhRoom" style="--wall:'+wall+'"><span class="dh-room-name">'+room.name+'</span><div class="dh-window" id="dhWindow"></div>';
  stored.forEach((o,i)=>html+='<div class="dh-furn" data-furn="'+i+'" data-id="'+o.id+'" style="left:'+o.x+'%;top:'+o.y+'%" title="'+o.name+'">'+o.emoji+'</div>');
