@@ -362,6 +362,7 @@ function activityStart(g){
  function nextIndex(key,length){var previous=Number(localStorage.getItem(key)||-1),next=(previous+1+Math.floor(Math.random()*(length-1)))%length;if(next===previous)next=(next+1)%length;localStorage.setItem(key,String(next));return next;}
  var person=clients[nextIndex("ja-person-round",clients.length)],animal=animals[nextIndex("ja-animal-round",animals.length)],mouth=nextIndex("ja-mouth-round",5);
  playState={kind:g,step:0,progress:0,objects:JSON.parse(localStorage.getItem("ja-room")||"[]"),color:"#d98eb6",before:null,selected:null,person:person,animal:animal,mouth:mouth};
+ window.playState=playState;
  renderActivity();playState.before=activitySvg();
 }
 function renderActivity(){
