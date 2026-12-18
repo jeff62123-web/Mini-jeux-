@@ -327,7 +327,7 @@ if(k==="dentist"){
  var mouthShapes=['<path d="M92 166Q180 115 268 166L260 210Q180 265 100 210Z" fill="#713f50"/>','<path d="M92 160Q180 130 268 160Q265 245 180 250Q95 245 92 160Z" fill="#74384e"/>','<path d="M100 170Q180 105 260 170L245 226Q180 250 115 226Z" fill="#5f344c"/>','<path d="M92 174Q180 145 268 174L252 220Q180 240 108 220Z" fill="#843d56"/>','<path d="M100 158Q180 125 260 158L260 230Q180 270 100 230Z" fill="#66334a"/>'];
  art='<ellipse cx="180" cy="158" rx="125" ry="118" fill="'+(["#f3c7ae","#e8b596","#f6d2b9","#d99b78","#f0c4a4"][p.mouth||0])+'"/>'+mouthShapes[p.mouth||0];
  art='<ellipse cx="180" cy="158" rx="125" ry="118" fill="#f3c7ae"/><path d="M92 166Q180 115 268 166L260 210Q180 265 100 210Z" fill="#713f50"/>';
- for(var i=0;i<10;i++){var x=105+i*16.5,y=157+(i%2)*7;art+='<rect class="tooth" x="'+x+'" y="'+y+'" width="15" height="39" rx="5" fill="'+(p.step>=2&&v>70?"#fff":"#d9c47d")+'" stroke="#b99c76" stroke-width="1.5"/>';if(phase==="crumbs"&&i%3===0)art+='<circle class="crumb" cx="'+(x+7)+'" cy="'+(y+7)+'" r="7" fill="#9b7049"/>';}
+ for(var i=0;i<10;i++){var x=105+i*16.5,y=157+(i%2)*7;art+='<rect class="tooth" data-tooth-index="'+i+'" x="'+x+'" y="'+y+'" width="15" height="39" rx="5" fill="'+(p.step>=2&&v>70?"#fff":"#d9c47d")+'" stroke="#b99c76" stroke-width="1.5"/>';if(phase==="crumbs"&&i%3===0)art+='<circle class="crumb" cx="'+(x+7)+'" cy="'+(y+7)+'" r="7" fill="#9b7049"/>';}if(phase==="brush"){for(var z=0;z<5;z++){art+='<rect class="tooth-zone" data-zone="'+z+'" x="'+(101+z*33)+'" y="150" width="33" height="57" rx="8" fill="transparent" stroke="transparent" stroke-width="2"/>';}}
  art+='<path d="M110 245Q180 278 250 245" fill="none" stroke="#f0a2ad" stroke-width="5"/>';
  if(p.step===3)art+='<circle cx="187" cy="177" r="10" fill="#805044" stroke="#c88a67" stroke-width="4"/>';
 }else if(k==="vet"){
@@ -412,7 +412,25 @@ if(p.kind==="dress"&&phase==="clothes")choices=["Robe rose","Robe violette","Ten
 if(choices.length){tray.innerHTML=choices.map(function(x){return '<button class="activity-choice">'+x+'</button>'}).join("");tray.querySelectorAll("button").forEach(function(b){b.onclick=function(){p.selected=b.textContent;if(p.kind==="dress"&&phase==="occasion")p.occasion=p.selected;if(p.kind==="dress"&&phase==="clothes")p.outfit=p.selected;if(p.kind==="dress"&&phase==="accessories")p.accessory=p.selected;p.color=({Rose:"#e98dbb","Robe rose":"#ee9bc2","Robe violette":"#a995dc","Tenue plage":"#f2ce69","Manteau chaud":"#83b9d9",Pêche:"#efa98e",Lilas:"#b49bdb",Bleu:"#7dbbdc",Doré:"#e6bd64",Prune:"#98618e",Parquet:"#b88d71",Tapis:"#a6a0d0"}[p.selected]||p.color);tone();activityAdvance()};});}
 if(phase==="tidy"){tray.innerHTML='<button class="activity-choice">Ranger les objets</button>';tray.firstChild.onclick=function(){p.progress=Math.min(100,p.progress+35);activityFeedback();if(p.progress>=100)activityAdvance()};}
 var svg=$("#activitySvg"),down=false,last=null,travel=0;
-function move(e){if(!down)return;var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360,y=(e.clientY-r.top)/r.height*340,m=$("#gestureMark");m.setAttribute("transform","translate("+x+" "+y+")");m.setAttribute("opacity","1");if(last){travel+=Math.hypot(e.clientX-last.x,e.clientY-last.y);if(travel>=22){travel=0;p.progress=Math.min(100,p.progress+8);activityFeedback();}}last={x:e.clientX,y:e.clientY};}
+if(p.kind==="dentist"&&phase==="brush"){
+ p.cleaned=p.cleaned||[];
+ svg.querySelectorAll(".tooth-zone").forEach(function(zone){
+  zone.style.cursor="pointer";
+  zone.addEventListener("click",function(){
+   var index=Number(zone.dataset.zone);
+   if(p.cleaned.indexOf(index)!==-1)return;
+   p.cleaned.push(index);tone();
+   zone.setAttribute("fill","#c9efd8");zone.setAttribute("stroke","#68b98c");zone.setAttribute("stroke-width","3");
+   svg.querySelectorAll(".tooth[data-tooth-index]").forEach(function(tooth){
+    if(Math.floor(Number(tooth.dataset.toothIndex)/2)===index){tooth.setAttribute("fill","#fff");tooth.setAttribute("stroke","#9fd9e8");}
+   });
+   p.progress=p.cleaned.length*20;activityFeedback();
+   say(["Bien joué !","Cette partie du sourire est propre !","Encore un petit coup de brosse !","Le sourire devient tout blanc !","Tout le sourire est propre !"][index]);
+   if(p.cleaned.length===5){setTimeout(function(){if(playState===p&&p.kind==="dentist"&&p.step===2)activityAdvance();},550);}
+  });
+ });
+}
+function move(e){if(!down)return;if(p.kind==="dentist"&&phase==="brush")return;var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360,y=(e.clientY-r.top)/r.height*340,m=$("#gestureMark");m.setAttribute("transform","translate("+x+" "+y+")");m.setAttribute("opacity","1");if(last){travel+=Math.hypot(e.clientX-last.x,e.clientY-last.y);if(travel>=22){travel=0;p.progress=Math.min(100,p.progress+8);activityFeedback();}}last={x:e.clientX,y:e.clientY};}
 svg.style.touchAction="none";svg.addEventListener("pointerdown",function(e){down=true;last=null;travel=0;try{svg.setPointerCapture(e.pointerId)}catch(_){}move(e)});svg.addEventListener("pointermove",move);function stop(){down=false;last=null;if(p.progress>=100)activityAdvance();}svg.addEventListener("pointerup",stop);svg.addEventListener("pointercancel",stop);
 }
 function activityFeedback(){
@@ -424,7 +442,7 @@ var svg=$("#activitySvg");if(svg){
   if(p.step===1){var layer=document.createElementNS("http://www.w3.org/2000/svg","g");layer.setAttribute("id","foamLayer");for(var i=0;i<Math.min(14,Math.floor(p.progress/7));i++){var c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",110+(i*29)%140);c.setAttribute("cy",75+(i*19)%100);c.setAttribute("r",7+i%4*3);c.setAttribute("fill","#fff");c.setAttribute("stroke","#b5dfe9");c.setAttribute("stroke-width","2");layer.appendChild(c);}svg.appendChild(layer);}
   var back=svg.querySelector("#hairBack");if(back&&p.step===2)back.setAttribute("opacity",String(1-p.progress/100));
  }
- if(p.kind==="dentist"){svg.querySelectorAll(".crumb").forEach(function(c){c.setAttribute("opacity",String(Math.max(0,1-p.progress/100)));});if(p.step===2)svg.querySelectorAll(".tooth").forEach(function(t){t.setAttribute("fill",p.progress>70?"#fff":p.progress>30?"#f3edda":"#d9c47d");});}
+ if(p.kind==="dentist"){svg.querySelectorAll(".crumb").forEach(function(c){c.setAttribute("opacity",String(Math.max(0,1-p.progress/100)));});if(p.step===2)svg.querySelectorAll(".tooth").forEach(function(t){var zone=Math.floor(Number(t.dataset.toothIndex||0)/2);t.setAttribute("fill",p.cleaned&&p.cleaned.indexOf(zone)!==-1?"#fff":p.progress>70?"#fff":p.progress>30?"#f3edda":"#d9c47d");});}
  if(p.kind==="vet"){var mud=svg.querySelector("#mudLayer");if(mud)mud.setAttribute("opacity",String(1-p.progress/100));}
  if(p.kind==="makeup"){var blush=svg.querySelector("#makeupBlush");if(blush)blush.setAttribute("opacity",String(p.progress/100));}
 }
