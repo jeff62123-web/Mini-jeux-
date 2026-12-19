@@ -346,6 +346,7 @@ if(k==="dentist"){
   if(p.step===0||p.step===2)for(var w=0;w<6;w++)art+='<path d="M'+(120+w*20)+' 58q-12 30 0 52" stroke="#a9e3f2" stroke-width="5" fill="none"/>';
   if(p.step===5)art+='<path d="M140 47Q180 18 220 47" stroke="#e9a6c5" stroke-width="12" fill="none" stroke-linecap="round"/>';
  }else if(k==="makeup"){
+  if(p.step===3)art+='<g id="makeupEyeTargets"><ellipse data-eye-zone="0" cx="153" cy="135" rx="18" ry="12" fill="transparent" stroke="#d7a4c8" stroke-width="3" stroke-dasharray="4 3"/><ellipse data-eye-zone="1" cx="207" cy="135" rx="18" ry="12" fill="transparent" stroke="#d7a4c8" stroke-width="3" stroke-dasharray="4 3"/></g>';
   if(p.step>=2)art+='<g id="makeupBlush"><ellipse cx="137" cy="160" rx="19" ry="11" fill="#ed9eaa"/><ellipse cx="223" cy="160" rx="19" ry="11" fill="#ed9eaa"/></g>';
   if(p.step>=3)art+='<ellipse cx="153" cy="135" rx="15" ry="8" fill="'+(p.color||"#b49bdb")+'"/><ellipse cx="207" cy="135" rx="15" ry="8" fill="'+(p.color||"#b49bdb")+'"/>';
   if(p.step>=4)art+='<path d="M165 177Q180 190 195 177" stroke="#d94f80" stroke-width="9" stroke-linecap="round" fill="none"/>';
@@ -406,12 +407,30 @@ if(p.kind==="vet"&&phase==="heart"){
 }else if(phase==="choose")choices=["Brosse","Dentifrice"];
 else if(phase==="occasion")choices=["Fête","Plage","Neige","Pluie"];
 else if(phase==="floor")choices=["Parquet","Tapis"];
-else if(phase==="shadow")choices=activityChoices.makeup.slice(0,6);
+else if(phase==="shadow"&&!p.shadowColor)choices=activityChoices.makeup.slice(0,6);
 else if(phase==="style"||phase==="accessories"||phase==="furniture"||phase==="decor")choices=activityChoices[p.kind];
 if(p.kind==="dress"&&phase==="clothes")choices=["Robe rose","Robe violette","Tenue plage","Manteau chaud"];else if(p.kind==="dress"&&phase==="accessories")choices=["Couronne","Nœud","Sac","Chaussures"];
-if(choices.length){tray.innerHTML=choices.map(function(x){return '<button class="activity-choice">'+x+'</button>'}).join("");tray.querySelectorAll("button").forEach(function(b){b.onclick=function(){p.selected=b.textContent;if(p.kind==="dress"&&phase==="occasion")p.occasion=p.selected;if(p.kind==="dress"&&phase==="clothes")p.outfit=p.selected;if(p.kind==="dress"&&phase==="accessories")p.accessory=p.selected;p.color=({Rose:"#e98dbb","Robe rose":"#ee9bc2","Robe violette":"#a995dc","Tenue plage":"#f2ce69","Manteau chaud":"#83b9d9",Pêche:"#efa98e",Lilas:"#b49bdb",Bleu:"#7dbbdc",Doré:"#e6bd64",Prune:"#98618e",Parquet:"#b88d71",Tapis:"#a6a0d0"}[p.selected]||p.color);tone();activityAdvance()};});}
+if(choices.length){tray.innerHTML=choices.map(function(x){return '<button class="activity-choice">'+x+'</button>'}).join("");tray.querySelectorAll("button").forEach(function(b){b.onclick=function(){p.selected=b.textContent;if(p.kind==="makeup"&&phase==="shadow"){p.shadowColor=({Rose:"#e98dbb",Pêche:"#efa98e",Lilas:"#b49bdb",Bleu:"#7dbbdc",Doré:"#e6bd64",Prune:"#98618e"}[p.selected]||"#b49bdb");tone();renderActivity();return;}if(p.kind==="dress"&&phase==="occasion")p.occasion=p.selected;if(p.kind==="dress"&&phase==="clothes")p.outfit=p.selected;if(p.kind==="dress"&&phase==="accessories")p.accessory=p.selected;p.color=({Rose:"#e98dbb","Robe rose":"#ee9bc2","Robe violette":"#a995dc","Tenue plage":"#f2ce69","Manteau chaud":"#83b9d9",Pêche:"#efa98e",Lilas:"#b49bdb",Bleu:"#7dbbdc",Doré:"#e6bd64",Prune:"#98618e",Parquet:"#b88d71",Tapis:"#a6a0d0"}[p.selected]||p.color);tone();activityAdvance()};});}
 if(phase==="tidy"){tray.innerHTML='<button class="activity-choice">Ranger les objets</button>';tray.firstChild.onclick=function(){p.progress=Math.min(100,p.progress+35);activityFeedback();if(p.progress>=100)activityAdvance()};}
 var svg=$("#activitySvg"),down=false,last=null,travel=0;
+if(p.kind==="makeup"&&phase==="shadow"&&p.shadowColor){
+ p.eyesDone=p.eyesDone||[];
+ svg.querySelectorAll("[data-eye-zone]").forEach(function(eye){
+  eye.style.cursor="pointer";
+  eye.addEventListener("click",function(){
+   var index=Number(eye.dataset.eyeZone);
+   if(p.eyesDone.indexOf(index)!==-1)return;
+   p.eyesDone.push(index);tone();
+   eye.setAttribute("fill",p.shadowColor);
+   eye.setAttribute("fill-opacity","1");
+   eye.setAttribute("stroke","#fff");
+   eye.setAttribute("stroke-width","2");
+   p.progress=p.eyesDone.length*50;activityFeedback();
+   say(p.eyesDone.length===1?"Joli fard ! Fais l’autre paupière.":"Les deux paupières sont maquillées !");
+   if(p.eyesDone.length===2)setTimeout(function(){if(playState===p&&p.kind==="makeup"&&p.step===3)activityAdvance();},500);
+  });
+ });
+}
 if(p.kind==="dentist"&&phase==="brush"){
  p.cleaned=p.cleaned||[];
  svg.querySelectorAll(".tooth-zone").forEach(function(zone){
