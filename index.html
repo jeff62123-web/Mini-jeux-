@@ -335,7 +335,8 @@ if(k==="dentist"){
  art+='<g id="vetHeartTarget"><circle cx="180" cy="246" r="34" fill="#fff" fill-opacity=".92" stroke="#e9a5c8" stroke-width="5" stroke-dasharray="7 5"/><path d="M180 260C143 237 155 211 174 224L180 231L186 224C205 211 217 237 180 260Z" fill="#e879a8"/></g>';
  art+='<g id="mudLayer"><ellipse cx="130" cy="255" rx="36" ry="15" fill="#96704e"/><ellipse cx="218" cy="264" rx="30" ry="12" fill="#96704e"/></g>';
 }else if(k==="room"){
- art='<rect x="22" y="24" width="316" height="292" rx="12" fill="'+(p.step>=5?"#4a5478":"#fff0dc")+'" stroke="#9b829a" stroke-width="5"/><path d="M22 236H338V316H22Z" fill="'+(p.step>=2?(p.color||"#bd9877"):"#d8c0a9")+'"/><rect x="48" y="65" width="75" height="86" rx="7" fill="#bde4f2" stroke="#fff" stroke-width="7"/><path d="M85 65V151M48 108H123" stroke="#fff" stroke-width="5"/>';
+ art='<rect x="22" y="24" width="316" height="292" rx="12" fill="'+(p.lightsOn?"#4a5478":"#fff0dc")+'" stroke="#9b829a" stroke-width="5"/><path d="M22 236H338V316H22Z" fill="'+(p.step>=2?(p.color||"#bd9877"):"#d8c0a9")+'"/><rect x="48" y="65" width="75" height="86" rx="7" fill="#bde4f2" stroke="#fff" stroke-width="7"/><path d="M85 65V151M48 108H123" stroke="#fff" stroke-width="5"/>';
+ if(phase==="light")art+='<g id="roomSwitch" role="button" aria-label="Interrupteur de lumière" style="cursor:pointer"><rect x="270" y="115" width="42" height="62" rx="10" fill="#fff" stroke="#9b829a" stroke-width="4"/><circle cx="291" cy="'+(p.lightsOn?137:155)+'" r="10" fill="'+(p.lightsOn?"#ffe17b":"#9b829a")+'"/></g>';
  if(p.step>=3)art+='<rect x="65" y="190" width="100" height="42" rx="12" fill="#d78fb3"/><rect x="80" y="171" width="70" height="28" rx="12" fill="#f4c9dc"/><rect x="215" y="190" width="60" height="45" rx="8" fill="#c69a73"/>';
  if(p.step>=4)art+='<circle cx="230" cy="90" r="17" fill="#e7a5bf"/><path d="M230 107V150" stroke="#7cae8c" stroke-width="7"/>';
 }else{
@@ -413,6 +414,10 @@ if(p.kind==="dress"&&phase==="clothes")choices=["Robe rose","Robe violette","Ten
 if(choices.length){tray.innerHTML=choices.map(function(x){return '<button class="activity-choice">'+x+'</button>'}).join("");tray.querySelectorAll("button").forEach(function(b){b.onclick=function(){p.selected=b.textContent;if(p.kind==="makeup"&&phase==="shadow"){p.shadowColor=({Rose:"#e98dbb",Pêche:"#efa98e",Lilas:"#b49bdb",Bleu:"#7dbbdc",Doré:"#e6bd64",Prune:"#98618e"}[p.selected]||"#b49bdb");tone();renderActivity();return;}if(p.kind==="dress"&&phase==="occasion")p.occasion=p.selected;if(p.kind==="dress"&&phase==="clothes")p.outfit=p.selected;if(p.kind==="dress"&&phase==="accessories")p.accessory=p.selected;p.color=({Rose:"#e98dbb","Robe rose":"#ee9bc2","Robe violette":"#a995dc","Tenue plage":"#f2ce69","Manteau chaud":"#83b9d9",Pêche:"#efa98e",Lilas:"#b49bdb",Bleu:"#7dbbdc",Doré:"#e6bd64",Prune:"#98618e",Parquet:"#b88d71",Tapis:"#a6a0d0"}[p.selected]||p.color);tone();activityAdvance()};});}
 if(phase==="tidy"){tray.innerHTML='<button class="activity-choice">Ranger les objets</button>';tray.firstChild.onclick=function(){p.progress=Math.min(100,p.progress+35);activityFeedback();if(p.progress>=100)activityAdvance()};}
 var svg=$("#activitySvg"),down=false,last=null,travel=0;
+if(p.kind==="room"&&phase==="light"){
+ var roomSwitch=$("#roomSwitch");
+ if(roomSwitch){roomSwitch.addEventListener("click",function(){if(p.lightsOn)return;p.lightsOn=true;p.progress=100;roomSwitch.querySelector("circle").setAttribute("cy","137");roomSwitch.querySelector("circle").setAttribute("fill","#ffe17b");var wall=svg.querySelector("rect");if(wall)wall.setAttribute("fill","#4a5478");tone();activityFeedback();say("La chambre est illuminée !");setTimeout(function(){if(playState===p&&p.kind==="room"&&p.step===5)activityAdvance();},650);});}
+}
 if(p.kind==="makeup"&&phase==="shadow"&&p.shadowColor){
  p.eyesDone=p.eyesDone||[];
  svg.querySelectorAll("[data-eye-zone]").forEach(function(eye){
