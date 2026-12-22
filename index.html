@@ -23,8 +23,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <body>
 <div id="app">
   <div id="haut"><button id="menu">Menu</button><b id="nom"></b><button id="son">Son : oui</button></div>
-  <h1 id="txt" role="status" aria-live="polite" aria-atomic="true">Chargement…</h1>
-  <div id="bar" role="progressbar" aria-label="Progression de l’activité" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+  <h1 id="txt">Chargement…</h1>
+  <div id="bar"><div id="fill"></div></div>
   <div id="zone"><div id="main">👆</div>
     <div id="fin"><img id="av" alt="Avant"><img id="ap" alt="Après"><br><button id="re">Rejouer</button><button id="m2">Menu</button></div>
   </div>
@@ -172,7 +172,7 @@ const P={x:0,y:0};
 function aller(e){
   etat=e;t0=T;$('txt').textContent=TXT[e];$('choix').innerHTML='';
   const add=(l,f,col)=>{const b=document.createElement('button');b.textContent=l;if(col){b.style.background=col;b.style.width=b.style.height='48px';b.ariaLabel='Couleur'}b.onclick=f;$('choix').append(b)};
-  if(e=='menu'){add('🧁 Pâtisserie',()=>{activeSon();commencer()});add('🏠 Maison de poupées',()=>{location.href='maison-3d.html'});add('🧩 Puzzle',()=>{location.href='puzzle-3d.html'});add('🃏 Memory',()=>{location.href='memo-3d.html'});for(const [l,j] of[['💇 Coiffure','coiffure'],['🦷 Dentiste','dentiste'],['👗 Habillage','habillage'],['💄 Maquillage','maquillage'],['🐰 Vétérinaire','veto'],['💅 Ongles','ongles'],['🧖 Spa visage','spa']])add(l,()=>{location.href='jeu-3d.html?j='+j})}
+  if(e=='menu'){add('🧁 Pâtisserie',()=>{activeSon();commencer()});add('🏠 Maison de poupées',()=>{location.href='maison-3d.html'});add('🧩 Puzzle',()=>{location.href='puzzle-3d.html'});add('🃏 Memory',()=>{location.href='memo-3d.html'});add('🍦 Glaces',()=>{location.href='glace-3d.html'});for(const [l,j] of[['💇 Coiffure','coiffure'],['🦷 Dentiste','dentiste'],['👗 Habillage','habillage'],['💄 Maquillage','maquillage'],['🐰 Vétérinaire','veto'],['💅 Ongles','ongles'],['🧖 Spa visage','spa']])add(l,()=>{location.href='jeu-3d.html?j='+j})}
   if(e=='glace')for(const col of['#ff8fc0','#7a4528','#9fe0b0','#fff6e0'])add('',()=>{taches.forEach(q=>q.m.material.color.set(col));son(700)},col);
   if(e=='deco')add('J’ai fini ✓',()=>{if(decos.length>=3)terminer();else $('txt').textContent='Pose au moins 3 décorations !'});
 }
@@ -321,12 +321,12 @@ function main(){ // la main qui montre le geste
   }
   m.style.display=v?'block':'none';if(v){const p=ecran(v);m.style.transform=`translate(${p.x-18}px,${p.y}px)`}
 }
-let avant=0,lastAriaProgress=-1;
+let avant=0;
 function boucle(ms){
   const dt=Math.min(.05,(ms-avant)/1000);avant=ms;T+=dt;
   etape(dt);enfants.forEach(k=>k.root.visible&&anime(k,dt));
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.vie-=dt;q.v.y-=dt*(q.m.geometry==geoConf?.6:4);q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*5;if(q.vie<=0){scene.remove(q.m);q.m.material.dispose();parts.splice(i,1)}}
-  const pct=Math.round(avance()*100);$('fill').style.width=pct+'%';if(pct!==lastAriaProgress){$('bar').setAttribute('aria-valuenow',String(pct));lastAriaProgress=pct}main();renderer.render(scene,cam);requestAnimationFrame(boucle);
+  $('fill').style.width=avance()*100+'%';main();renderer.render(scene,cam);requestAnimationFrame(boucle);
 }
 $('menu').onclick=$('m2').onclick=accueil;
 $('re').onclick=commencer;
