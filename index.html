@@ -23,8 +23,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <body>
 <div id="app">
   <div id="haut"><button id="menu">Menu</button><b id="nom"></b><button id="son">Son : oui</button></div>
-  <h1 id="txt">Chargement…</h1>
-  <div id="bar"><div id="fill"></div></div>
+  <h1 id="txt" role="status" aria-live="polite" aria-atomic="true">Chargement…</h1>
+  <div id="bar" role="progressbar" aria-label="Progression de l’activité" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
   <div id="zone"><div id="main">👆</div>
     <div id="fin"><img id="av" alt="Avant"><img id="ap" alt="Après"><br><button id="re">Rejouer</button><button id="m2">Menu</button></div>
   </div>
@@ -321,12 +321,12 @@ function main(){ // la main qui montre le geste
   }
   m.style.display=v?'block':'none';if(v){const p=ecran(v);m.style.transform=`translate(${p.x-18}px,${p.y}px)`}
 }
-let avant=0;
+let avant=0,lastAriaProgress=-1;
 function boucle(ms){
   const dt=Math.min(.05,(ms-avant)/1000);avant=ms;T+=dt;
   etape(dt);enfants.forEach(k=>k.root.visible&&anime(k,dt));
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.vie-=dt;q.v.y-=dt*(q.m.geometry==geoConf?.6:4);q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*5;if(q.vie<=0){scene.remove(q.m);q.m.material.dispose();parts.splice(i,1)}}
-  $('fill').style.width=avance()*100+'%';main();renderer.render(scene,cam);requestAnimationFrame(boucle);
+  const pct=Math.round(avance()*100);$('fill').style.width=pct+'%';if(pct!==lastAriaProgress){$('bar').setAttribute('aria-valuenow',String(pct));lastAriaProgress=pct}main();renderer.render(scene,cam);requestAnimationFrame(boucle);
 }
 $('menu').onclick=$('m2').onclick=accueil;
 $('re').onclick=commencer;
